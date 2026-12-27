@@ -1,0 +1,3 @@
+Contributor: The person who gives or pays money.
+Collector: The person who collects money from everyone.
+Contribution: The money given by each person.
