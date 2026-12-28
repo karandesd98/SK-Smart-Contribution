@@ -20,11 +20,19 @@ function Navbar() {
   const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
 
+  const isAdmin = user?.roles?.some((r) => r.name === "ROLE_ADMIN");
+
   const navLinks = checkLogin()
-    ? [
-        { label: "Dashboard", path: "/dashboard", icon: BarChart3 },
-        { label: "Profile", path: "/dashboard/profile", icon: User },
-      ]
+    ? isAdmin
+      ? [
+          { label: "Dashboard", path: "/dashboard", icon: BarChart3 },
+          { label: "Users", path: "/dashboard/users", icon: User },
+          { label: "Settings", path: "/dashboard/settings", icon: BarChart3 },
+        ]
+      : [
+          { label: "Dashboard", path: "/dashboard", icon: BarChart3 },
+          { label: "Profile", path: "/dashboard/profile", icon: User },
+        ]
     : [
         { label: "Home", path: "/", icon: Home },
       ];
@@ -93,9 +101,14 @@ function Navbar() {
                       {user?.name?.charAt(0)?.toUpperCase()}
                     </span>
                   </div>
-                  <span className="text-sm font-medium text-gray-900 dark:text-white">
-                    {user?.name}
-                  </span>
+                  <div className="flex flex-col">
+                    <span className="text-sm font-medium text-gray-900 dark:text-white">
+                      {user?.name}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {isAdmin ? "🔑 Admin" : "👤 Guest"}
+                    </span>
+                  </div>
                 </div>
                 <motion.button
                   whileHover={{ scale: 1.05 }}
@@ -121,7 +134,7 @@ function Navbar() {
                 <NavLink to="/signup">
                   <Button
                     size="sm"
-                    className="font-medium bg-blue-600 hover:bg-blue-700 text-white hidden"
+                    className="font-medium bg-blue-600 hover:bg-blue-700 text-white "
                   >
                     Sign Up
                   </Button>
@@ -186,9 +199,14 @@ function Navbar() {
                         {user?.name?.charAt(0)?.toUpperCase()}
                       </span>
                     </div>
-                    <span className="text-sm font-medium text-gray-900 dark:text-white">
-                      {user?.name}
-                    </span>
+                    <div className="flex flex-col">
+                      <span className="text-sm font-medium text-gray-900 dark:text-white">
+                        {user?.name}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {isAdmin ? "🔑 Admin" : "👤 Guest"}
+                      </span>
+                    </div>
                   </div>
                   <Button
                     onClick={handleLogout}
@@ -215,7 +233,7 @@ function Navbar() {
                 <NavLink to="/signup" className="block">
                   <Button
                     size="sm"
-                    className="w-full font-medium bg-blue-600 hover:bg-blue-700 text-white hidden"
+                    className="w-full font-medium bg-blue-600 hover:bg-blue-700 text-white "
                   >
                     Sign Up
                   </Button>
