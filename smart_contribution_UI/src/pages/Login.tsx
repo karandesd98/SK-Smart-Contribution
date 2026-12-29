@@ -12,7 +12,9 @@ import { useNavigate } from "react-router";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Spinner } from "@/components/ui/spinner";
 import useAuth from "@/auth/store";
+import { getHomePath } from "@/auth/roles";
 import OAuth2Buttons from "@/components/OAuth2Buttons";
+import { useTranslation } from "react-i18next";
 function Login() {
   const [loginData, setLoginData] = useState<LoginData>({
     email: "",
@@ -23,6 +25,7 @@ function Login() {
   const [error, setError] = useState<any>(null);
 
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const login = useAuth((state) => state.login);
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -37,11 +40,11 @@ function Login() {
 
     //validation:
     if (loginData.email.trim() === "") {
-      toast.error("Input required !");
+      toast.error(t("auth.inputRequired"));
       return;
     }
     if (loginData.password.trim() === "") {
-      toast.error("Input required !");
+      toast.error(t("auth.inputRequired"));
       return;
     }
 
@@ -54,17 +57,16 @@ function Login() {
       // const userInfo = await loginUser(loginData);
 
       //login function : useAuth
-      await login(loginData);
-      toast.success("Login success");
-      // console.log(userInfo);
-      navigate("/dashboard");
+      const { user } = await login(loginData);
+      toast.success(t("auth.loginSuccess"));
+      navigate(getHomePath(user));
 
       //save the current user logged in informations
       //localstorage
     } catch (error: any) {
       console.log(error);
 
-      toast.error("Error !!");
+      toast.error(t("auth.error"));
       if (error?.status == 400) {
         setError(error);
       } else {
@@ -92,7 +94,7 @@ function Login() {
               transition={{ delay: 0.2 }}
               className="text-4xl font-bold text-center"
             >
-              Welcome Back
+              {t("auth.welcomeBack")}
             </motion.h1>
 
             <motion.p
@@ -101,7 +103,7 @@ function Login() {
               transition={{ delay: 0.4 }}
               className="text-center text-muted-foreground mt-2"
             >
-              Login to access your authentication app
+              {t("auth.loginSubtitle")}
             </motion.p>
 
             {/* error section */}
@@ -122,7 +124,7 @@ function Login() {
             <form onSubmit={handleFormSubmit} className="mt-8 space-y-6">
               {/* Email */}
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">{t("auth.email")}</Label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                   <Input
@@ -139,7 +141,7 @@ function Login() {
 
               {/* Password */}
               <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password">{t("auth.password")}</Label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                   <Input
@@ -161,17 +163,17 @@ function Login() {
                 {loading ? (
                   <>
                     <Spinner />
-                    Please wait...
+                    {t("common.pleaseWait")}
                   </>
                 ) : (
-                  "Login"
+                  t("auth.login")
                 )}
               </Button>
 
               {/* Divider */}
               <div className="flex items-center gap-4 my-4">
                 <div className="flex-1 h-[1px] bg-border"></div>
-                <span className="text-muted-foreground text-sm">OR</span>
+                <span className="text-muted-foreground text-sm">{t("common.or")}</span>
                 <div className="flex-1 h-[1px] bg-border"></div>
               </div>
 

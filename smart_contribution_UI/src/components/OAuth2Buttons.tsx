@@ -2,8 +2,10 @@ import React from "react";
 import { Button } from "./ui/button";
 import { Chrome, Github } from "lucide-react";
 import { NavLink } from "react-router";
+import { useTranslation } from "react-i18next";
 
 function OAuth2Buttons() {
+  const { t } = useTranslation();
   return (
     <div className="space-y-3">
       <NavLink
@@ -17,7 +19,7 @@ function OAuth2Buttons() {
           variant="outline"
           className="w-full cursor-pointer flex items-center gap-3 rounded-2xl"
         >
-          <Chrome className="w-5 h-5" /> Continue with Google
+          <Chrome className="w-5 h-5" /> {t("auth.continueGoogle")}
         </Button>
       </NavLink>
 
@@ -32,7 +34,7 @@ function OAuth2Buttons() {
           variant="outline"
           className="w-full flex cursor-pointer items-center gap-3 rounded-2xl"
         >
-          <Github className="w-5 h-5" /> Continue with GitHub
+          <Github className="w-5 h-5" /> {t("auth.continueGithub")}
         </Button>
       </NavLink>
     </div>

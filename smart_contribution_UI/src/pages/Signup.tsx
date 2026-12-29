@@ -10,6 +10,7 @@ import type RegisterData from "@/models/RegisterData";
 import { registerUser } from "@/services/AuthService";
 import { useNavigate } from "react-router";
 import OAuth2Buttons from "@/components/OAuth2Buttons";
+import { useTranslation } from "react-i18next";
 
 function Signup() {
   const [data, setData] = useState<RegisterData>({
@@ -22,6 +23,7 @@ function Signup() {
   const [error, setError] = useState(null);
 
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   // text input, email, password, number , textarea
   // handling form change
@@ -41,17 +43,17 @@ function Signup() {
 
     //validations
     if (data.name.trim() === "") {
-      toast.error("Name is required !");
+      toast.error(t("auth.nameRequired"));
       return;
     }
 
     if (data.email.trim() === "") {
-      toast.error("Email is required !");
+      toast.error(t("auth.emailRequired"));
       return;
     }
 
     if (data.password.trim() === "") {
-      toast.error("Password is required !");
+      toast.error(t("auth.passwordRequired"));
       return;
     }
 
@@ -59,7 +61,7 @@ function Signup() {
     try {
       const result = await registerUser(data);
       console.log(result);
-      toast.success("User register successfully...");
+      toast.success(t("auth.registerSuccess"));
       setData({
         name: "",
         email: "",
@@ -69,7 +71,7 @@ function Signup() {
       navigate("/login");
     } catch (error) {
       console.log(error);
-      toast.error("Error in registering the user...");
+      toast.error(t("auth.registerError"));
     }
   };
 
@@ -90,7 +92,7 @@ function Signup() {
               transition={{ delay: 0.2 }}
               className="text-4xl font-bold text-center"
             >
-              Create Your Account
+              {t("auth.createAccount")}
             </motion.h1>
 
             <motion.p
@@ -99,20 +101,20 @@ function Signup() {
               transition={{ delay: 0.4 }}
               className="text-center text-muted-foreground mt-2"
             >
-              Join the next-generation authentication platform
+              {t("auth.signupSubtitle")}
             </motion.p>
 
             {/* Form */}
             <form onSubmit={handleFormSubmit} className="mt-8 space-y-6">
               {/* Name */}
               <div className="space-y-2">
-                <Label htmlFor="name">Name</Label>
+                <Label htmlFor="name">{t("auth.name")}</Label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                   <Input
                     id="name"
                     type="text"
-                    placeholder="John Doe"
+                    placeholder={t("auth.namePlaceholder")}
                     className="pl-10"
                     name="name"
                     value={data.name}
@@ -123,7 +125,7 @@ function Signup() {
 
               {/* Email */}
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">{t("auth.email")}</Label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                   <Input
@@ -140,7 +142,7 @@ function Signup() {
 
               {/* Password */}
               <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password">{t("auth.password")}</Label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                   <Input
@@ -155,12 +157,12 @@ function Signup() {
                 </div>
               </div>
 
-              <Button className="w-full rounded-2xl text-lg">Sign Up</Button>
+              <Button className="w-full rounded-2xl text-lg">{t("auth.signup")}</Button>
 
               {/* Divider */}
               <div className="flex items-center gap-4 my-4">
                 <div className="flex-1 h-[1px] bg-border"></div>
-                <span className="text-muted-foreground text-sm">OR</span>
+                <span className="text-muted-foreground text-sm">{t("common.or")}</span>
                 <div className="flex-1 h-[1px] bg-border"></div>
               </div>
 

@@ -6,10 +6,12 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { motion } from "framer-motion";
 import useAuth from "@/auth/store";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 function Userprofile() {
   const [isEditing, setIsEditing] = useState(false);
   const user = useAuth((state) => state.user);
+  const { t } = useTranslation();
   return (
     <div className="p-6 max-w-3xl mx-auto space-y-8">
       {/* Heading */}
@@ -18,14 +20,14 @@ function Userprofile() {
         animate={{ opacity: 1, y: 0 }}
         className="text-3xl font-bold text-center"
       >
-        User Profile
+        {t("profile.title")}
       </motion.h1>
 
       {/* Profile Card */}
       <Card className="rounded-2xl shadow-md p-6">
         <CardHeader>
           <CardTitle className="text-xl font-semibold">
-            Profile Information
+            {t("profile.info")}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -36,7 +38,7 @@ function Userprofile() {
               <AvatarFallback>U</AvatarFallback>
             </Avatar>
             <Button variant="outline" className="rounded-xl px-5">
-              Change Picture
+              {t("profile.changePicture")}
             </Button>
           </div>
 
@@ -44,7 +46,7 @@ function Userprofile() {
           {!isEditing ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                <Label htmlFor="name">Full Name</Label>
+                <Label htmlFor="name">{t("profile.fullName")}</Label>
                 <Input
                   id="name"
                   value={user?.name}
@@ -54,7 +56,7 @@ function Userprofile() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">{t("profile.email")}</Label>
                 <Input
                   id="email"
                   value={user?.email}
@@ -64,7 +66,7 @@ function Userprofile() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="provider">Provider</Label>
+                <Label htmlFor="provider">{t("profile.provider")}</Label>
                 <Input
                   id="provider"
                   value={user?.provider}
@@ -74,10 +76,10 @@ function Userprofile() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="enabled">Enabled</Label>
+                <Label htmlFor="enabled">{t("profile.enabled")}</Label>
                 <Input
                   id="enabled"
-                  value={user?.enabled ? "Yes" : "No"}
+                  value={user?.enabled ? t("common.yes") : t("common.no")}
                   readOnly
                   className="rounded-xl"
                 />
@@ -86,7 +88,7 @@ function Userprofile() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                <Label htmlFor="name">Full Name</Label>
+                <Label htmlFor="name">{t("profile.fullName")}</Label>
                 <Input
                   id="name"
                   value={user?.name}
@@ -96,7 +98,7 @@ function Userprofile() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">{t("profile.email")}</Label>
                 <Input
                   id="email"
                   value={user?.email}
@@ -106,7 +108,7 @@ function Userprofile() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="provider">Provider</Label>
+                <Label htmlFor="provider">{t("profile.provider")}</Label>
                 <Input
                   id="provider"
                   value={user?.provider}
@@ -116,10 +118,10 @@ function Userprofile() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="enabled">Enabled</Label>
+                <Label htmlFor="enabled">{t("profile.enabled")}</Label>
                 <Input
                   id="enabled"
-                  value={user?.enabled ? "Yes" : "No"}
+                  value={user?.enabled ? t("common.yes") : t("common.no")}
                   readOnly
                   className="rounded-xl"
                 />
@@ -132,7 +134,7 @@ function Userprofile() {
               onClick={() => setIsEditing(true)}
               className="w-full rounded-2xl mt-4 text-lg"
             >
-              Edit Profile
+              {t("profile.editProfile")}
             </Button>
           ) : (
             <div className="flex gap-3 mt-4">
@@ -140,7 +142,7 @@ function Userprofile() {
                 className="rounded-2xl w-full"
                 onClick={() => setIsEditing(false)}
               >
-                Cancel
+                {t("common.cancel")}
               </Button>
               <Button
                 className="rounded-2xl w-full"
@@ -148,7 +150,7 @@ function Userprofile() {
                   /* save handler */
                 }}
               >
-                Save
+                {t("common.save")}
               </Button>
             </div>
           )}
@@ -158,20 +160,20 @@ function Userprofile() {
       {/* Additional Section */}
       <Card className="rounded-2xl shadow-md p-6">
         <CardHeader>
-          <CardTitle className="text-xl">Account Settings</CardTitle>
+          <CardTitle className="text-xl">{t("profile.accountSettings")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <Button
             variant="outline"
             className="w-full rounded-xl py-3 text-base"
           >
-            Change Password
+            {t("profile.changePassword")}
           </Button>
           <Button
             variant="destructive"
             className="w-full rounded-xl py-3 text-base"
           >
-            Delete Account
+            {t("profile.deleteAccount")}
           </Button>
         </CardContent>
       </Card>

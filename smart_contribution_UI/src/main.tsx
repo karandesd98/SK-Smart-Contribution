@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
+import "./i18n";
 import App from "./App.tsx";
 import { BrowserRouter, Routes, Route } from "react-router";
 import Login from "./pages/Login.tsx";
@@ -12,6 +13,10 @@ import Userlayout from "./pages/users/Userlayout.tsx";
 import Userhome from "./pages/users/Userhome.tsx";
 import Userprofile from "./pages/users/Userprofile.tsx";
 import OAuthSuccess from "./pages/OAuthSuccess.tsx";
+import ContributionList from "./components/contributions/ContributionList.tsx";
+import ContributionDetails from "./components/contributions/ContributionDetails.tsx";
+import ContributorList from "./components/contributors/ContributorList.tsx";
+import ContributorDetails from "./components/contributors/ContributorDetails.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter>
@@ -25,6 +30,10 @@ createRoot(document.getElementById("root")!).render(
         <Route path="/dashboard" element={<Userlayout />}>
           <Route index element={<Userhome />} />
           <Route path="profile" element={<Userprofile />} />
+          <Route path="contributions" element={<ContributionList />} />
+          <Route path="contributions/:id" element={<ContributionDetails />} />
+          <Route path="contributors" element={<ContributorList />} />
+          <Route path="contributors/:id" element={<ContributorDetails />} />
           {/* .... */}
         </Route>
         <Route path="oauth/success" element={<OAuthSuccess />} />

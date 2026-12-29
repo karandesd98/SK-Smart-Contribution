@@ -9,8 +9,11 @@ import {
   User,
   BarChart3,
   Home,
+  HandCoins,
 } from "lucide-react";
 import { motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 function Navbar() {
   const checkLogin = useAuth((state) => state.checkLogin);
@@ -19,22 +22,23 @@ function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
+  const { t } = useTranslation();
 
   const isAdmin = user?.roles?.some((r) => r.name === "ROLE_ADMIN");
 
   const navLinks = checkLogin()
     ? isAdmin
       ? [
-          { label: "Dashboard", path: "/dashboard", icon: BarChart3 },
-          { label: "Users", path: "/dashboard/users", icon: User },
-          { label: "Settings", path: "/dashboard/settings", icon: BarChart3 },
+          { label: t("nav.dashboard"), path: "/dashboard", icon: BarChart3 },
+          { label: t("nav.contributions"), path: "/dashboard/contributions", icon: HandCoins },
+          { label: t("nav.contributors"), path: "/dashboard/contributors", icon: User },
         ]
       : [
-          { label: "Dashboard", path: "/dashboard", icon: BarChart3 },
-          { label: "Profile", path: "/dashboard/profile", icon: User },
+          { label: t("nav.dashboard"), path: "/dashboard", icon: BarChart3 },
+          { label: t("nav.profile"), path: "/dashboard/profile", icon: User },
         ]
     : [
-        { label: "Home", path: "/", icon: Home },
+        { label: t("nav.home"), path: "/", icon: Home },
       ];
 
   const handleLogout = () => {
@@ -71,7 +75,7 @@ function Navbar() {
             {navLinks.map((link) => {
               const Icon = link.icon;
               return (
-                <NavLink key={link.path} to={link.path}>
+                <NavLink key={link.path} to={link.path} end={link.path === "/dashboard"}>
                   {({ isActive: routeActive }) => (
                     <motion.button
                       whileHover={{ y: -2 }}
@@ -93,6 +97,7 @@ function Navbar() {
 
           {/* Right Section */}
           <div className="hidden md:flex items-center gap-4">
+            <LanguageSwitcher />
             {checkLogin() ? (
               <>
                 <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-800">
@@ -106,7 +111,7 @@ function Navbar() {
                       {user?.name}
                     </span>
                     <span className="text-xs text-muted-foreground">
-                      {isAdmin ? "🔑 Admin" : "👤 Guest"}
+                      {isAdmin ? `🔑 ${t("nav.admin")}` : `👤 ${t("nav.guest")}`}
                     </span>
                   </div>
                 </div>
@@ -115,7 +120,7 @@ function Navbar() {
                   whileTap={{ scale: 0.95 }}
                   onClick={handleLogout}
                   className="p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 text-red-600 dark:text-red-400 transition-colors"
-                  title="Logout"
+                  title={t("nav.logout")}
                 >
                   <LogOut className="w-5 h-5" />
                 </motion.button>
@@ -128,7 +133,7 @@ function Navbar() {
                     variant="outline"
                     className="font-medium"
                   >
-                    Login
+                    {t("nav.login")}
                   </Button>
                 </NavLink>
                 <NavLink to="/signup">
@@ -136,7 +141,7 @@ function Navbar() {
                     size="sm"
                     className="font-medium bg-blue-600 hover:bg-blue-700 text-white "
                   >
-                    Sign Up
+                    {t("nav.signup")}
                   </Button>
                 </NavLink>
               </>
@@ -146,6 +151,7 @@ function Navbar() {
 
           {/* Mobile Menu Button */}
           <div className="md:hidden flex items-center gap-2">
+            <LanguageSwitcher />
             <motion.button
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.95 }}
@@ -172,7 +178,7 @@ function Navbar() {
             {navLinks.map((link) => {
               const Icon = link.icon;
               return (
-                <NavLink key={link.path} to={link.path}>
+                <NavLink key={link.path} to={link.path} end={link.path === "/dashboard"}>
                   {({ isActive: routeActive }) => (
                     <motion.button
                       onClick={() => setIsOpen(false)}
@@ -204,7 +210,7 @@ function Navbar() {
                         {user?.name}
                       </span>
                       <span className="text-xs text-muted-foreground">
-                        {isAdmin ? "🔑 Admin" : "👤 Guest"}
+                        {isAdmin ? `🔑 ${t("nav.admin")}` : `👤 ${t("nav.guest")}`}
                       </span>
                     </div>
                   </div>
@@ -215,7 +221,7 @@ function Navbar() {
                     className="w-full text-red-600 dark:text-red-400"
                   >
                     <LogOut className="w-4 h-4 mr-2" />
-                    Logout
+                    {t("nav.logout")}
                   </Button>
                 </div>
               </>
@@ -227,7 +233,7 @@ function Navbar() {
                     variant="outline"
                     className="w-full font-medium"
                   >
-                    Login
+                    {t("nav.login")}
                   </Button>
                 </NavLink>
                 <NavLink to="/signup" className="block">
@@ -235,7 +241,7 @@ function Navbar() {
                     size="sm"
                     className="w-full font-medium bg-blue-600 hover:bg-blue-700 text-white "
                   >
-                    Sign Up
+                    {t("nav.signup")}
                   </Button>
                 </NavLink>
               </div>
