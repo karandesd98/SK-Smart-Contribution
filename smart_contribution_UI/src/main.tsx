@@ -15,6 +15,7 @@ import Userprofile from "./pages/users/Userprofile.tsx";
 import OAuthSuccess from "./pages/OAuthSuccess.tsx";
 import ContributionList from "./components/contributions/ContributionList.tsx";
 import ContributionDetails from "./components/contributions/ContributionDetails.tsx";
+import ContributionContributors from "./components/contributions/ContributionContributors.tsx";
 import ContributorList from "./components/contributors/ContributorList.tsx";
 import ContributorDetails from "./components/contributors/ContributorDetails.tsx";
 
@@ -32,6 +33,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="profile" element={<Userprofile />} />
           <Route path="contributions" element={<ContributionList />} />
           <Route path="contributions/:id" element={<ContributionDetails />} />
+          <Route path="contributions/:id/contributors" element={<ContributionContributors />} />
           <Route path="contributors" element={<ContributorList />} />
           <Route path="contributors/:id" element={<ContributorDetails />} />
           {/* .... */}

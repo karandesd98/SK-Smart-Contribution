@@ -20,10 +20,14 @@
   "footer": {
     "rights": "© {{year}} Sachin Karande Development Department. All rights reserved."
   },
+  "collectionMode": {
+    "ONLINE": "Online",
+    "OFFLINE": "Offline",
+    "BOTH": "Both"
+  },
   "status": {
     "ACTIVE": "Active",
-    "INACTIVE": "Inactive",
-    "CLOSED": "Closed"
+    "INACTIVE": "Inactive"
   },
   "nav": {
     "home": "Home",
@@ -124,7 +128,8 @@
     "details": "Contribution Details",
     "title": "Title",
     "description": "Description",
-    "amount": "Amount",
+    "minAmount": "Min Amount",
+    "collectionMode": "Collection Mode",
     "startDate": "Start Date",
     "endDate": "End Date",
     "empty": "No contributions available. Click \"Add Contribution\" to create one.",
@@ -132,7 +137,24 @@
     "deleteConfirm": "Delete \"{{name}}\"?",
     "added": "Contribution added",
     "updated": "Contribution updated",
-    "deleted": "Contribution deleted"
+    "deleted": "Contribution deleted",
+    "contributors": "Contributors",
+    "manageContributors": "Add Contributors",
+    "searchContributors": "Search by name, email or phone",
+    "noContributorsYet": "No contributors available. Use \"Add Contributor\" to create one.",
+    "noMatchingContributors": "No contributors match your search.",
+    "selectedCount": "{{count}} selected",
+    "contributorsSaved": "Contributors saved",
+    "noContributorsAssigned": "No contributors added yet.",
+    "show": "Show",
+    "showAll": "All",
+    "showSelected": "Selected",
+    "showUnselected": "Not selected",
+    "selectAll": "Select all",
+    "totalExpected": "Total Expected",
+    "totalReceived": "Total Received",
+    "pendingAmount": "Pending Amount",
+    "expectedHint": "{{amount}} × {{count}} contributors"
   },
   "contributor": {
     "listTitle": "Contributors",

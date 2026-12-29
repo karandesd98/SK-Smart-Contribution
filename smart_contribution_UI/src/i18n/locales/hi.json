@@ -20,10 +20,14 @@
   "footer": {
     "rights": "© {{year}} सचिन करांडे डेवलपमेंट डिपार्टमेंट। सर्वाधिकार सुरक्षित।"
   },
+  "collectionMode": {
+    "ONLINE": "ऑनलाइन",
+    "OFFLINE": "ऑफ़लाइन",
+    "BOTH": "दोनों"
+  },
   "status": {
     "ACTIVE": "सक्रिय",
-    "INACTIVE": "निष्क्रिय",
-    "CLOSED": "बंद"
+    "INACTIVE": "निष्क्रिय"
   },
   "nav": {
     "home": "होम",
@@ -124,7 +128,8 @@
     "details": "योगदान विवरण",
     "title": "शीर्षक",
     "description": "विवरण",
-    "amount": "राशि",
+    "minAmount": "न्यूनतम राशि",
+    "collectionMode": "संग्रह का तरीका",
     "startDate": "आरंभ तिथि",
     "endDate": "समाप्ति तिथि",
     "empty": "कोई योगदान उपलब्ध नहीं है। नया बनाने के लिए \"योगदान जोड़ें\" पर क्लिक करें।",
@@ -132,7 +137,24 @@
     "deleteConfirm": "\"{{name}}\" हटाएं?",
     "added": "योगदान जोड़ा गया",
     "updated": "योगदान अपडेट किया गया",
-    "deleted": "योगदान हटाया गया"
+    "deleted": "योगदान हटाया गया",
+    "contributors": "योगदानकर्ता",
+    "manageContributors": "योगदानकर्ता जोड़ें",
+    "searchContributors": "नाम, ईमेल या फ़ोन से खोजें",
+    "noContributorsYet": "कोई योगदानकर्ता उपलब्ध नहीं है। नया बनाने के लिए \"योगदानकर्ता जोड़ें\" का उपयोग करें।",
+    "noMatchingContributors": "खोज से मेल खाने वाला कोई योगदानकर्ता नहीं मिला।",
+    "selectedCount": "{{count}} चयनित",
+    "contributorsSaved": "योगदानकर्ता सहेजे गए",
+    "noContributorsAssigned": "अभी तक कोई योगदानकर्ता नहीं जोड़ा गया।",
+    "show": "दिखाएं",
+    "showAll": "सभी",
+    "showSelected": "चयनित",
+    "showUnselected": "अचयनित",
+    "selectAll": "सभी चुनें",
+    "totalExpected": "कुल अपेक्षित राशि",
+    "totalReceived": "कुल प्राप्त राशि",
+    "pendingAmount": "बकाया राशि",
+    "expectedHint": "{{amount}} × {{count}} योगदानकर्ता"
   },
   "contributor": {
     "listTitle": "योगदानकर्ता",

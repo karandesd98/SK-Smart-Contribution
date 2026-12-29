@@ -23,10 +23,10 @@ interface Props {
 const emptyForm: ContributionInput = {
   title: "",
   description: "",
-  amount: 0,
+  minAmount: 0,
   startDate: "",
   endDate: "",
-  status: "ACTIVE",
+  collectionMode: "BOTH",
 };
 
 function toForm(c?: Contribution | null): ContributionInput {
@@ -34,10 +34,10 @@ function toForm(c?: Contribution | null): ContributionInput {
   return {
     title: c.title,
     description: c.description,
-    amount: c.amount,
+    minAmount: c.minAmount,
     startDate: c.startDate,
     endDate: c.endDate,
-    status: c.status,
+    collectionMode: c.collectionMode,
   };
 }
 
@@ -84,27 +84,30 @@ export default function ContributionForm({ open, initial, onClose, onSubmit }: P
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">
-              <Label htmlFor="amount">{t("contribution.amount")}</Label>
+              <Label htmlFor="minAmount">{t("contribution.minAmount")}</Label>
               <Input
-                id="amount"
+                id="minAmount"
                 type="number"
                 min={0}
                 step="0.01"
                 required
-                value={form.amount}
-                onChange={(e) => set("amount", Number(e.target.value))}
+                value={form.minAmount}
+                onChange={(e) => set("minAmount", Number(e.target.value))}
               />
             </div>
             <div className="space-y-1">
-              <Label htmlFor="status">{t("common.status")}</Label>
+              <Label htmlFor="collectionMode">{t("contribution.collectionMode")}</Label>
               <select
-                id="status"
+                id="collectionMode"
                 className="w-full h-9 rounded-md border px-3 text-sm bg-transparent"
-                value={form.status}
-                onChange={(e) => set("status", e.target.value as ContributionInput["status"])}
+                value={form.collectionMode}
+                onChange={(e) =>
+                  set("collectionMode", e.target.value as ContributionInput["collectionMode"])
+                }
               >
-                <option value="ACTIVE">{t("status.ACTIVE")}</option>
-                <option value="CLOSED">{t("status.CLOSED")}</option>
+                <option value="BOTH">{t("collectionMode.BOTH")}</option>
+                <option value="ONLINE">{t("collectionMode.ONLINE")}</option>
+                <option value="OFFLINE">{t("collectionMode.OFFLINE")}</option>
               </select>
             </div>
             <div className="space-y-1">

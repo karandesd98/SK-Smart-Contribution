@@ -6,9 +6,24 @@ import type { ContributionInput } from "@/models/Contribution";
 // (e.g. apiClient.get<Contribution[]>("/contributions")) — the signatures stay the same.
 const STORAGE_KEY = "contributions";
 
+// Records saved before the min-amount / collection-mode change used `amount` and `status`.
+type StoredContribution = Contribution & { amount?: number; status?: string };
+
+const normalize = (stored: StoredContribution): Contribution => {
+  const { amount, ...rest } = stored;
+  delete rest.status;
+  return {
+    ...rest,
+    minAmount: rest.minAmount ?? amount ?? 0,
+    collectionMode: rest.collectionMode ?? "BOTH",
+    contributorIds: rest.contributorIds ?? [],
+  };
+};
+
 const readAll = (): Contribution[] => {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    const items: StoredContribution[] = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    return items.map(normalize);
   } catch {
     return [];
   }
@@ -29,6 +44,7 @@ export const createContribution = async (
   const item: Contribution = {
     ...data,
     id: crypto.randomUUID(),
+    contributorIds: [],
     createdAt: new Date().toISOString(),
   };
   writeAll([...readAll(), item]);
@@ -43,6 +59,18 @@ export const updateContribution = async (
   const index = items.findIndex((c) => c.id === id);
   if (index === -1) throw new Error("Contribution not found");
   items[index] = { ...items[index], ...data };
+  writeAll(items);
+  return items[index];
+};
+
+export const setContributionContributors = async (
+  id: string,
+  contributorIds: string[]
+): Promise<Contribution> => {
+  const items = readAll();
+  const index = items.findIndex((c) => c.id === id);
+  if (index === -1) throw new Error("Contribution not found");
+  items[index] = { ...items[index], contributorIds };
   writeAll(items);
   return items[index];
 };

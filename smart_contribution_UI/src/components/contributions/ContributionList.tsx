@@ -1,9 +1,16 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import toast from "react-hot-toast";
-import { Eye, Pencil, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, Eye, Pencil, Plus, Trash2, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import type Contribution from "@/models/Contribution";
 import type { ContributionInput } from "@/models/Contribution";
 import {
@@ -43,8 +50,10 @@ export default function ContributionList() {
       await updateContribution(editing.id, data);
       toast.success(t("contribution.updated"));
     } else {
-      await createContribution(data);
+      const created = await createContribution(data);
       toast.success(t("contribution.added"));
+      navigate(`/dashboard/contributions/${created.id}/contributors`);
+      return;
     }
     setFormOpen(false);
     load();
@@ -72,17 +81,18 @@ export default function ContributionList() {
             <tr>
               <th className="p-3">#</th>
               <th className="p-3">{t("contribution.title")}</th>
-              <th className="p-3">{t("contribution.amount")}</th>
+              <th className="p-3">{t("contribution.minAmount")}</th>
               <th className="p-3">{t("contribution.startDate")}</th>
               <th className="p-3">{t("contribution.endDate")}</th>
-              <th className="p-3">{t("common.status")}</th>
+              <th className="p-3">{t("contribution.collectionMode")}</th>
+              <th className="p-3">{t("contribution.contributors")}</th>
               <th className="p-3 text-right">{t("common.actions")}</th>
             </tr>
           </thead>
           <tbody>
             {items.length === 0 ? (
               <tr>
-                <td colSpan={7} className="p-6 text-center text-muted-foreground">
+                <td colSpan={8} className="p-6 text-center text-muted-foreground">
                   {t("contribution.empty")}
                 </td>
               </tr>
@@ -91,43 +101,39 @@ export default function ContributionList() {
                 <tr key={c.id} className="border-t">
                   <td className="p-3">{i + 1}</td>
                   <td className="p-3 font-medium">{c.title}</td>
-                  <td className="p-3">{formatCurrency(c.amount)}</td>
+                  <td className="p-3">{formatCurrency(c.minAmount)}</td>
                   <td className="p-3">{formatDate(c.startDate)}</td>
                   <td className="p-3">{formatDate(c.endDate)}</td>
                   <td className="p-3">
-                    <span
-                      className={`px-2 py-1 rounded text-xs ${
-                        c.status === "ACTIVE"
-                          ? "bg-green-100 text-green-700"
-                          : "bg-gray-200 text-gray-700"
-                      }`}
-                    >
-                      {t(`status.${c.status}`)}
+                    <span className="px-2 py-1 rounded text-xs bg-blue-100 text-blue-700">
+                      {t(`collectionMode.${c.collectionMode}`)}
                     </span>
                   </td>
-                  <td className="p-3">
-                    <div className="flex justify-end gap-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        title={t("common.viewDetails")}
-                        onClick={() => navigate(`/dashboard/contributions/${c.id}`)}
-                      >
-                        <Eye className="w-4 h-4" />
-                      </Button>
-                      <Button size="sm" variant="outline" title={t("common.edit")} onClick={() => openEdit(c)}>
-                        <Pencil className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        title={t("common.delete")}
-                        className="text-red-600"
-                        onClick={() => handleDelete(c)}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    </div>
+                  <td className="p-3">{c.contributorIds.length}</td>
+                  <td className="p-3 text-right">
+                    {/* modal={false}: some items open dialogs; a modal menu would leave the page unclickable after they close */}
+                    <DropdownMenu modal={false}>
+                      <DropdownMenuTrigger asChild>
+                        <Button size="sm" variant="outline">
+                          {t("common.actions")} <ChevronDown className="w-4 h-4 ml-1" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onSelect={() => navigate(`/dashboard/contributions/${c.id}/contributors`)}>
+                          <Users /> {t("contribution.manageContributors")}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => navigate(`/dashboard/contributions/${c.id}`)}>
+                          <Eye /> {t("common.viewDetails")}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => openEdit(c)}>
+                          <Pencil /> {t("common.edit")}
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem variant="destructive" onSelect={() => handleDelete(c)}>
+                          <Trash2 /> {t("common.delete")}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </td>
                 </tr>
               ))
@@ -144,6 +150,7 @@ export default function ContributionList() {
           onSubmit={handleSubmit}
         />
       )}
+
     </div>
   );
 }

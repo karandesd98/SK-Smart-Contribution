@@ -22,22 +22,18 @@ interface Props {
 
 const emptyForm: ContributorInput = {
   name: "",
-  email: "",
   phone: "",
+  email: "",
   address: "",
-  joinedDate: "",
-  status: "ACTIVE",
 };
 
 function toForm(c?: Contributor | null): ContributorInput {
   if (!c) return emptyForm;
   return {
     name: c.name,
-    email: c.email,
     phone: c.phone,
+    email: c.email,
     address: c.address,
-    joinedDate: c.joinedDate,
-    status: c.status,
   };
 }
 
@@ -62,7 +58,9 @@ export default function ContributorForm({ open, initial, onClose, onSubmit }: Pr
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1">
-            <Label htmlFor="name">{t("contributor.name")}</Label>
+            <Label htmlFor="name">
+              {t("contributor.name")} <span className="text-red-600">*</span>
+            </Label>
             <Input
               id="name"
               required
@@ -73,44 +71,29 @@ export default function ContributorForm({ open, initial, onClose, onSubmit }: Pr
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">
+              <Label htmlFor="phone">
+                {t("contributor.phone")} <span className="text-red-600">*</span>
+              </Label>
+              <Input
+                id="phone"
+                type="tel"
+                inputMode="numeric"
+                required
+                maxLength={10}
+                pattern="[0-9]{10}"
+                title={t("contributor.phoneHint")}
+                value={form.phone}
+                onChange={(e) => set("phone", e.target.value.replace(/\D/g, ""))}
+              />
+            </div>
+            <div className="space-y-1">
               <Label htmlFor="email">{t("contributor.email")}</Label>
               <Input
                 id="email"
                 type="email"
-                required
                 value={form.email}
                 onChange={(e) => set("email", e.target.value)}
               />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="phone">{t("contributor.phone")}</Label>
-              <Input
-                id="phone"
-                type="tel"
-                value={form.phone}
-                onChange={(e) => set("phone", e.target.value)}
-              />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="joinedDate">{t("contributor.joinedDate")}</Label>
-              <Input
-                id="joinedDate"
-                type="date"
-                value={form.joinedDate}
-                onChange={(e) => set("joinedDate", e.target.value)}
-              />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="status">{t("common.status")}</Label>
-              <select
-                id="status"
-                className="w-full h-9 rounded-md border px-3 text-sm bg-transparent"
-                value={form.status}
-                onChange={(e) => set("status", e.target.value as ContributorInput["status"])}
-              >
-                <option value="ACTIVE">{t("status.ACTIVE")}</option>
-                <option value="INACTIVE">{t("status.INACTIVE")}</option>
-              </select>
             </div>
           </div>
 

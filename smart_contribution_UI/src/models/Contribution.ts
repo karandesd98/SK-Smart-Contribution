@@ -1,14 +1,15 @@
-export type ContributionStatus = "ACTIVE" | "CLOSED";
+export type CollectionMode = "ONLINE" | "OFFLINE" | "BOTH";
 
 export default interface Contribution {
   id: string;
   title: string;
   description: string;
-  amount: number;
+  minAmount: number;
   startDate: string;
   endDate: string;
-  status: ContributionStatus;
+  collectionMode: CollectionMode;
+  contributorIds: string[];
   createdAt: string;
 }
 
-export type ContributionInput = Omit<Contribution, "id" | "createdAt">;
+export type ContributionInput = Omit<Contribution, "id" | "createdAt" | "contributorIds">;

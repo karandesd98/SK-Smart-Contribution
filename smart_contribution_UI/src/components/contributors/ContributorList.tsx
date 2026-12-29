@@ -13,7 +13,6 @@ import {
   updateContributor,
 } from "@/services/ContributorService";
 import ContributorForm from "./ContributorForm";
-import { formatDate } from "@/i18n/format";
 
 export default function ContributorList() {
   const navigate = useNavigate();
@@ -72,17 +71,16 @@ export default function ContributorList() {
             <tr>
               <th className="p-3">#</th>
               <th className="p-3">{t("contributor.name")}</th>
-              <th className="p-3">{t("contributor.email")}</th>
               <th className="p-3">{t("contributor.phone")}</th>
-              <th className="p-3">{t("contributor.joinedDate")}</th>
-              <th className="p-3">{t("common.status")}</th>
+              <th className="p-3">{t("contributor.email")}</th>
+              <th className="p-3">{t("contributor.address")}</th>
               <th className="p-3 text-right">{t("common.actions")}</th>
             </tr>
           </thead>
           <tbody>
             {items.length === 0 ? (
               <tr>
-                <td colSpan={7} className="p-6 text-center text-muted-foreground">
+                <td colSpan={6} className="p-6 text-center text-muted-foreground">
                   {t("contributor.empty")}
                 </td>
               </tr>
@@ -91,20 +89,9 @@ export default function ContributorList() {
                 <tr key={c.id} className="border-t">
                   <td className="p-3">{i + 1}</td>
                   <td className="p-3 font-medium">{c.name}</td>
-                  <td className="p-3">{c.email}</td>
                   <td className="p-3">{c.phone || "-"}</td>
-                  <td className="p-3">{formatDate(c.joinedDate)}</td>
-                  <td className="p-3">
-                    <span
-                      className={`px-2 py-1 rounded text-xs ${
-                        c.status === "ACTIVE"
-                          ? "bg-green-100 text-green-700"
-                          : "bg-gray-200 text-gray-700"
-                      }`}
-                    >
-                      {t(`status.${c.status}`)}
-                    </span>
-                  </td>
+                  <td className="p-3">{c.email || "-"}</td>
+                  <td className="p-3 max-w-xs truncate" title={c.address}>{c.address || "-"}</td>
                   <td className="p-3">
                     <div className="flex justify-end gap-2">
                       <Button

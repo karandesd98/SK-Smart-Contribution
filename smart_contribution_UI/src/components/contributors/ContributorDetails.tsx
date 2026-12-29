@@ -12,7 +12,7 @@ import {
   updateContributor,
 } from "@/services/ContributorService";
 import ContributorForm from "./ContributorForm";
-import { formatDate, formatDateTime } from "@/i18n/format";
+import { formatDateTime } from "@/i18n/format";
 
 export default function ContributorDetails() {
   const { id } = useParams();
@@ -58,11 +58,9 @@ export default function ContributorDetails() {
 
   const rows: [string, string][] = [
     [t("contributor.name"), item.name],
-    [t("contributor.email"), item.email],
     [t("contributor.phone"), item.phone || "-"],
+    [t("contributor.email"), item.email || "-"],
     [t("contributor.address"), item.address || "-"],
-    [t("contributor.joinedDate"), formatDate(item.joinedDate)],
-    [t("common.status"), t(`status.${item.status}`)],
     [t("common.createdAt"), formatDateTime(item.createdAt)],
   ];
 

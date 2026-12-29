@@ -6,9 +6,20 @@ import type { ContributorInput } from "@/models/Contributor";
 // (e.g. apiClient.get<Contributor[]>("/contributors")) — the signatures stay the same.
 const STORAGE_KEY = "contributors";
 
+// Records saved before joinedDate/status were removed may still contain them.
+type StoredContributor = Contributor & { joinedDate?: string; status?: string };
+
+const normalize = (stored: StoredContributor): Contributor => {
+  const rest = { ...stored };
+  delete rest.joinedDate;
+  delete rest.status;
+  return { ...rest, email: rest.email ?? "", phone: rest.phone ?? "", address: rest.address ?? "" };
+};
+
 const readAll = (): Contributor[] => {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    const items: StoredContributor[] = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    return items.map(normalize);
   } catch {
     return [];
   }
