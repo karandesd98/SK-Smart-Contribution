@@ -53,7 +53,7 @@ public class AuthController {
     public ResponseEntity<TokenResponse> login(@RequestBody LoginRequest loginRequest, HttpServletResponse response) {
         // authenticate
         Authentication authenticate = authenticate(loginRequest);
-        User user = userRepository.findByEmail(loginRequest.email()).orElseThrow(() -> new BadCredentialsException("Invalid Username or Password"));
+        User user = userRepository.findByEmailOrPhone(loginRequest.email()).orElseThrow(() -> new BadCredentialsException("Invalid Username or Password"));
         if (!user.isEnable()) {
             throw new DisabledException("User is disabled");
 

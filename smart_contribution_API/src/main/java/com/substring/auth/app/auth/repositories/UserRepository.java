@@ -10,4 +10,12 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     Optional<User> findByEmail(String email);
     boolean existsByEmail(String email);
+
+    Optional<User> findByPhone(String phone);
+    boolean existsByPhone(String phone);
+
+    // Login identifier is either an email or a mobile number.
+    default Optional<User> findByEmailOrPhone(String identifier) {
+        return findByEmail(identifier).or(() -> findByPhone(identifier));
+    }
 }

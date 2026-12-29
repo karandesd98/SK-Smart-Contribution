@@ -62,5 +62,12 @@ public class AuthBackend implements CommandLineRunner {
 
 
 
+        roleRepository.findByName("ROLE_"+AppConstants.CONTRIBUTOR_ROLE).orElseGet(() -> {
+            Role role = new Role();
+            role.setName("ROLE_"+AppConstants.CONTRIBUTOR_ROLE);
+            role.setId(UUID.randomUUID());
+            return roleRepository.save(role);
+        });
+
     }
 }

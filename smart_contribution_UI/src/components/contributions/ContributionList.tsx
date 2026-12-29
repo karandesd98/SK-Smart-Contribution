@@ -29,10 +29,16 @@ export default function ContributionList() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Contribution | null>(null);
 
+  const [loading, setLoading] = useState(true);
+
   const load = async () => setItems(await getContributions());
 
+  // Errors are already toasted by the API client interceptor.
   useEffect(() => {
-    getContributions().then(setItems);
+    getContributions()
+      .then(setItems)
+      .catch(() => {})
+      .finally(() => setLoading(false));
   }, []);
 
   const openAdd = () => {
@@ -93,7 +99,7 @@ export default function ContributionList() {
             {items.length === 0 ? (
               <tr>
                 <td colSpan={8} className="p-6 text-center text-muted-foreground">
-                  {t("contribution.empty")}
+                  {loading ? t("common.loading") : t("contribution.empty")}
                 </td>
               </tr>
             ) : (

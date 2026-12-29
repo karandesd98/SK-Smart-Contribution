@@ -26,8 +26,8 @@ export default function ContributionDetails() {
   const [allContributors, setAllContributors] = useState<Contributor[]>([]);
 
   useEffect(() => {
-    if (id) getContributionById(id).then(setItem);
-    getContributors().then(setAllContributors);
+    if (id) getContributionById(id).then(setItem).catch(() => setItem(undefined));
+    getContributors().then(setAllContributors).catch(() => {});
   }, [id]);
 
 

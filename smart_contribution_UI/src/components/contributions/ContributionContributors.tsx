@@ -31,11 +31,13 @@ export default function ContributionContributors() {
 
   useEffect(() => {
     if (!id) return;
-    Promise.all([getContributionById(id), getContributors()]).then(([c, list]) => {
-      setItem(c);
-      setContributors(list);
-      if (c) setSelected(new Set(c.contributorIds));
-    });
+    Promise.all([getContributionById(id), getContributors()])
+      .then(([c, list]) => {
+        setItem(c);
+        setContributors(list);
+        if (c) setSelected(new Set(c.contributorIds));
+      })
+      .catch(() => setItem(undefined));
   }, [id]);
 
   // Return to whichever page opened this one (list or details); "default" means it was opened directly by URL.

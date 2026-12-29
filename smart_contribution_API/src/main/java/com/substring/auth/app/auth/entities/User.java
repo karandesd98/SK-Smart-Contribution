@@ -1,7 +1,10 @@
 package com.substring.auth.app.auth.entities;
 
+import com.substring.auth.app.entities.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -17,13 +20,17 @@ import java.util.*;
 @Builder
 @Entity
 @Table(name = "users")
-public class User implements UserDetails {
+@SQLDelete(sql = "UPDATE users SET is_deleted = true WHERE user_id = ?")
+@SQLRestriction("is_deleted = false")
+public class User extends BaseEntity implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "user_id")
     private UUID id;
     @Column(name = "user_email", unique = true, length = 300)
     private String email;
+    @Column(name = "user_phone", unique = true, length = 10)
+    private String phone;
     @Column(name = "user_name", length = 500)
     private String name;
     private String password;

@@ -23,7 +23,7 @@ export default function ContributorDetails() {
   const [editOpen, setEditOpen] = useState(false);
 
   useEffect(() => {
-    if (id) getContributorById(id).then(setItem);
+    if (id) getContributorById(id).then(setItem).catch(() => setItem(undefined));
   }, [id]);
 
   const handleUpdate = async (data: ContributorInput) => {

@@ -8,7 +8,6 @@
     "delete": "Delete",
     "viewDetails": "View details",
     "actions": "Actions",
-    "status": "Status",
     "loading": "Loading...",
     "pleaseWait": "Please wait...",
     "or": "OR",
@@ -24,10 +23,6 @@
     "ONLINE": "Online",
     "OFFLINE": "Offline",
     "BOTH": "Both"
-  },
-  "status": {
-    "ACTIVE": "Active",
-    "INACTIVE": "Inactive"
   },
   "nav": {
     "home": "Home",
@@ -163,14 +158,14 @@
     "details": "Contributor Details",
     "name": "Name",
     "email": "Email",
-    "phone": "Phone",
+    "phone": "Mobile Number",
     "address": "Address",
-    "joinedDate": "Joined Date",
     "empty": "No contributors available. Click \"Add Contributor\" to create one.",
     "notFound": "Contributor not found.",
     "deleteConfirm": "Delete \"{{name}}\"?",
     "added": "Contributor added",
     "updated": "Contributor updated",
-    "deleted": "Contributor deleted"
+    "deleted": "Contributor deleted",
+    "phoneHint": "Enter a 10-digit mobile number"
   }
 }

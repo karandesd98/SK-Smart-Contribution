@@ -1,8 +1,11 @@
 package com.substring.auth.app.auth.entities;
 
 
+import com.substring.auth.app.entities.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -17,7 +20,9 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class RefreshToken {
+@SQLDelete(sql = "UPDATE refresh_tokens SET is_deleted = true WHERE id = ?")
+@SQLRestriction("is_deleted = false")
+public class RefreshToken extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

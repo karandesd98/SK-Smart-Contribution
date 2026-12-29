@@ -21,10 +21,16 @@ export default function ContributorList() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Contributor | null>(null);
 
+  const [loading, setLoading] = useState(true);
+
   const load = async () => setItems(await getContributors());
 
+  // Errors are already toasted by the API client interceptor.
   useEffect(() => {
-    getContributors().then(setItems);
+    getContributors()
+      .then(setItems)
+      .catch(() => {})
+      .finally(() => setLoading(false));
   }, []);
 
   const openAdd = () => {
@@ -81,7 +87,7 @@ export default function ContributorList() {
             {items.length === 0 ? (
               <tr>
                 <td colSpan={6} className="p-6 text-center text-muted-foreground">
-                  {t("contributor.empty")}
+                  {loading ? t("common.loading") : t("contributor.empty")}
                 </td>
               </tr>
             ) : (

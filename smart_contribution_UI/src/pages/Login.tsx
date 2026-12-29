@@ -129,8 +129,8 @@ function Login() {
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                   <Input
                     id="email"
-                    type="email"
-                    placeholder="you@example.com"
+                    type="text"
+                    placeholder="you@example.com / 9876543210"
                     className="pl-10"
                     name="email"
                     value={loginData.email}

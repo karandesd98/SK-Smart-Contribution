@@ -17,6 +17,7 @@ public class UserDto {
 
     private UUID id;
     private String email;
+    private String phone;
     private String name;
     private String password;
     private String image;

@@ -1,79 +1,66 @@
+import axios from "axios";
+import apiClient from "@/config/apiClient";
 import type Contribution from "@/models/Contribution";
 import type { ContributionInput } from "@/models/Contribution";
 
-// Backend has no contributions API yet, so data is kept in localStorage.
-// When the API is ready, replace these bodies with apiClient calls
-// (e.g. apiClient.get<Contribution[]>("/contributions")) — the signatures stay the same.
-const STORAGE_KEY = "contributions";
+const BASE = "/contributions";
 
-// Records saved before the min-amount / collection-mode change used `amount` and `status`.
-type StoredContribution = Contribution & { amount?: number; status?: string };
+// The backend returns null for an empty description / end date; the UI expects strings.
+const normalize = (c: Contribution): Contribution => ({
+  ...c,
+  description: c.description ?? "",
+  endDate: c.endDate ?? "",
+  contributorIds: c.contributorIds ?? [],
+});
 
-const normalize = (stored: StoredContribution): Contribution => {
-  const { amount, ...rest } = stored;
-  delete rest.status;
-  return {
-    ...rest,
-    minAmount: rest.minAmount ?? amount ?? 0,
-    collectionMode: rest.collectionMode ?? "BOTH",
-    contributorIds: rest.contributorIds ?? [],
-  };
+// An empty end date is optional, so it is sent as null rather than "".
+const toPayload = (data: ContributionInput) => ({
+  ...data,
+  endDate: data.endDate || null,
+});
+
+export const getContributions = async (): Promise<Contribution[]> => {
+  const { data } = await apiClient.get<Contribution[]>(BASE);
+  return data.map(normalize);
 };
-
-const readAll = (): Contribution[] => {
-  try {
-    const items: StoredContribution[] = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    return items.map(normalize);
-  } catch {
-    return [];
-  }
-};
-
-const writeAll = (items: Contribution[]) =>
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-
-export const getContributions = async (): Promise<Contribution[]> => readAll();
 
 export const getContributionById = async (
   id: string
-): Promise<Contribution | undefined> => readAll().find((c) => c.id === id);
+): Promise<Contribution | undefined> => {
+  try {
+    const { data } = await apiClient.get<Contribution>(`${BASE}/${id}`);
+    return normalize(data);
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 404) return undefined;
+    throw error;
+  }
+};
 
 export const createContribution = async (
   data: ContributionInput
 ): Promise<Contribution> => {
-  const item: Contribution = {
-    ...data,
-    id: crypto.randomUUID(),
-    contributorIds: [],
-    createdAt: new Date().toISOString(),
-  };
-  writeAll([...readAll(), item]);
-  return item;
+  const res = await apiClient.post<Contribution>(BASE, toPayload(data));
+  return normalize(res.data);
 };
 
 export const updateContribution = async (
   id: string,
   data: ContributionInput
 ): Promise<Contribution> => {
-  const items = readAll();
-  const index = items.findIndex((c) => c.id === id);
-  if (index === -1) throw new Error("Contribution not found");
-  items[index] = { ...items[index], ...data };
-  writeAll(items);
-  return items[index];
+  const res = await apiClient.put<Contribution>(`${BASE}/${id}`, toPayload(data));
+  return normalize(res.data);
 };
 
 export const setContributionContributors = async (
   id: string,
   contributorIds: string[]
 ): Promise<Contribution> => {
-  const items = readAll();
-  const index = items.findIndex((c) => c.id === id);
-  if (index === -1) throw new Error("Contribution not found");
-  items[index] = { ...items[index], contributorIds };
-  writeAll(items);
-  return items[index];
+  const res = await apiClient.put<Contribution>(`${BASE}/${id}/contributors`, {
+    contributorIds,
+  });
+  return normalize(res.data);
 };
 
-export const deleteContribution = async (id: string): Promise<void> =>
-  writeAll(readAll().filter((c) => c.id !== id));
+export const deleteContribution = async (id: string): Promise<void> => {
+  await apiClient.delete(`${BASE}/${id}`);
+};
