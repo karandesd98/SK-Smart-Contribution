@@ -13,6 +13,7 @@ import com.substring.auth.app.contribution.repositories.ContributorRepository;
 import com.substring.auth.app.contribution.services.ContributionService;
 import com.substring.auth.app.exceptions.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +25,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ContributionServiceImpl implements ContributionService {
@@ -38,7 +40,9 @@ public class ContributionServiceImpl implements ContributionService {
         validateDates(request);
         Contribution contribution = new Contribution();
         ContributionMapper.apply(contribution, request);
-        return ContributionMapper.toResponse(contributionRepository.save(contribution));
+        Contribution saved = contributionRepository.save(contribution);
+        log.info("Created contribution {}", saved.getId());
+        return ContributionMapper.toResponse(saved);
     }
 
     @Override
@@ -77,6 +81,7 @@ public class ContributionServiceImpl implements ContributionService {
         validateDates(request);
         Contribution contribution = find(id);
         ContributionMapper.apply(contribution, request);
+        log.info("Updating contribution {}", id);
         return ContributionMapper.toResponse(contributionRepository.save(contribution));
     }
 
@@ -84,6 +89,7 @@ public class ContributionServiceImpl implements ContributionService {
     @Transactional
     public void delete(UUID id) {
         contributionRepository.delete(find(id));
+        log.info("Deleted contribution {}", id);
     }
 
     @Override
@@ -107,6 +113,7 @@ public class ContributionServiceImpl implements ContributionService {
         Set<UUID> missing = new HashSet<>(contributorIds);
         found.forEach(c -> missing.remove(c.getId()));
         if (!missing.isEmpty()) {
+            log.warn("Assigning to contribution {} failed, missing contributors: {}", id, missing);
             throw new ResourceNotFoundException("Contributors not found with ids: " + missing);
         }
         // Keep existing assignments (and their extra columns); only remove and add the difference.
@@ -117,6 +124,7 @@ public class ContributionServiceImpl implements ContributionService {
         found.stream()
                 .filter(c -> !alreadyAssigned.contains(c.getId()))
                 .forEach(c -> contribution.getAssignments().add(new ContributionContributor(contribution, c)));
+        log.info("Assigned {} contributor(s) to contribution {}", contributorIds.size(), id);
         return ContributionMapper.toResponse(contributionRepository.save(contribution));
     }
 

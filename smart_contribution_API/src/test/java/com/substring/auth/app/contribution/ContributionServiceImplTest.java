@@ -68,6 +68,107 @@ class ContributionServiceImplTest {
     }
 
     @Test
+    void createTrimsTitleDefaultsModeAndSaves() {
+        ContributionRequest request = new ContributionRequest("  Diwali  ", "d", BigDecimal.TEN,
+                LocalDate.of(2026, 5, 1), null, null);
+        when(contributionRepository.save(any(Contribution.class))).thenAnswer(i -> i.getArgument(0));
+
+        var response = service.create(request);
+
+        assertEquals("Diwali", response.title());
+        assertEquals(CollectionMode.BOTH, response.collectionMode());
+    }
+
+    @Test
+    void getByIdThrowsWhenMissing() {
+        UUID id = UUID.randomUUID();
+        when(contributionRepository.findWithContributorsById(id)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -> service.getById(id));
+    }
+
+    @Test
+    void getAllReturnsEmptyListWhenNothingExists() {
+        when(contributionRepository.findAll()).thenReturn(List.of());
+
+        assertEquals(0, service.getAll().size());
+    }
+
+    @Test
+    void updateAppliesChangesAndSaves() {
+        UUID id = UUID.randomUUID();
+        Contribution existing = Contribution.builder().id(id).title("Old").createdAt(Instant.now()).build();
+        when(contributionRepository.findWithContributorsById(id)).thenReturn(Optional.of(existing));
+        when(contributionRepository.save(existing)).thenReturn(existing);
+
+        service.update(id, new ContributionRequest("New", null, BigDecimal.ONE,
+                LocalDate.of(2026, 5, 1), LocalDate.of(2026, 5, 2), CollectionMode.BOTH));
+
+        assertEquals("New", existing.getTitle());
+        assertEquals(BigDecimal.ONE, existing.getMinAmount());
+    }
+
+    @Test
+    void updateRejectsInvalidDatesWithoutLookup() {
+        ContributionRequest request = new ContributionRequest("t", null, BigDecimal.TEN,
+                LocalDate.of(2026, 5, 10), LocalDate.of(2026, 5, 1), null);
+
+        assertThrows(IllegalArgumentException.class, () -> service.update(UUID.randomUUID(), request));
+        verify(contributionRepository, never()).save(any());
+    }
+
+    @Test
+    void deleteRemovesExistingContribution() {
+        UUID id = UUID.randomUUID();
+        Contribution existing = Contribution.builder().id(id).build();
+        when(contributionRepository.findWithContributorsById(id)).thenReturn(Optional.of(existing));
+
+        service.delete(id);
+
+        verify(contributionRepository).delete(existing);
+    }
+
+    @Test
+    void deleteThrowsWhenMissing() {
+        UUID id = UUID.randomUUID();
+        when(contributionRepository.findWithContributorsById(id)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -> service.delete(id));
+        verify(contributionRepository, never()).delete(any());
+    }
+
+    @Test
+    void assignContributorsThrowsWhenContributionMissing() {
+        UUID id = UUID.randomUUID();
+        when(contributionRepository.existsById(id)).thenReturn(false);
+
+        assertThrows(ResourceNotFoundException.class, () -> service.assignContributors(id, Set.of()));
+        verify(contributionRepository, never()).save(any());
+    }
+
+    @Test
+    void assignContributorsAddsNewAndRemovesStaleAssignments() {
+        UUID id = UUID.randomUUID();
+        Contributor keep = Contributor.builder().id(UUID.randomUUID()).createdAt(Instant.now()).build();
+        Contributor stale = Contributor.builder().id(UUID.randomUUID()).createdAt(Instant.now()).build();
+        Contributor added = Contributor.builder().id(UUID.randomUUID()).createdAt(Instant.now()).build();
+        Contribution contribution = Contribution.builder().id(id).build();
+        contribution.getAssignments().add(new ContributionContributor(contribution, keep));
+        contribution.getAssignments().add(new ContributionContributor(contribution, stale));
+        Set<UUID> wanted = Set.of(keep.getId(), added.getId());
+        when(contributionRepository.existsById(id)).thenReturn(true);
+        when(contributionRepository.findWithContributorsById(id)).thenReturn(Optional.of(contribution));
+        when(contributorRepository.findAllById(wanted)).thenReturn(List.of(keep, added));
+        when(contributionRepository.save(contribution)).thenReturn(contribution);
+
+        service.assignContributors(id, wanted);
+
+        Set<UUID> result = new java.util.HashSet<>();
+        contribution.getAssignments().forEach(a -> result.add(a.getContributor().getId()));
+        assertEquals(wanted, result);
+    }
+
+    @Test
     void assigningUnknownContributorFails() {
         UUID id = UUID.randomUUID();
         when(contributionRepository.existsById(id)).thenReturn(true);

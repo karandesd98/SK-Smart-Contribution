@@ -11,6 +11,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -36,7 +37,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
 
         String header = request.getHeader("Authorization");
-        logger.info("Authorization header : {}", header);
+        logger.debug("{} {} (bearer token present: {})", request.getMethod(), request.getRequestURI(),
+                header != null && header.startsWith("Bearer "));
 
         if (header != null && header.startsWith("Bearer ")) {
 
@@ -74,8 +76,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(user.getEmail(), null, authorities);
                         authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                         //final line : to set the authentication to security context
-                        if (SecurityContextHolder.getContext().getAuthentication() == null)
+                        if (SecurityContextHolder.getContext().getAuthentication() == null) {
                             SecurityContextHolder.getContext().setAuthentication(authentication);
+                            MDC.put("user", user.getId().toString());
+                        }
+                    } else {
+                        logger.warn("Rejected token for disabled user {}", user.getId());
                     }
 
 
@@ -84,11 +90,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             } catch (ExpiredJwtException e) {
                 request.setAttribute("error", "Token Expired");
-                // e.printStackTrace();
+                logger.debug("Expired JWT on {}", request.getRequestURI());
 
             } catch (Exception e) {
                 request.setAttribute("error", "Invalid Token");
-//                e.printStackTrace();
+                logger.warn("Invalid JWT on {}: {}", request.getRequestURI(), e.getMessage());
 
             }
 

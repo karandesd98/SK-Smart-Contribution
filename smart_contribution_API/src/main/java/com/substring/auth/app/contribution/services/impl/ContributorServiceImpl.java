@@ -14,6 +14,7 @@ import com.substring.auth.app.contribution.repositories.ContributorRepository;
 import com.substring.auth.app.contribution.services.ContributorService;
 import com.substring.auth.app.exceptions.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +23,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ContributorServiceImpl implements ContributorService {
@@ -40,7 +42,9 @@ public class ContributorServiceImpl implements ContributorService {
         ContributionMapper.apply(contributor, request);
         assertPhoneAvailable(contributor);
         contributor.setUser(createUser(contributor));
-        return ContributionMapper.toResponse(contributorRepository.save(contributor));
+        Contributor saved = contributorRepository.save(contributor);
+        log.info("Created contributor {}", saved.getId());
+        return ContributionMapper.toResponse(saved);
     }
 
     @Override
@@ -62,6 +66,7 @@ public class ContributorServiceImpl implements ContributorService {
     @Transactional
     public ContributorResponse update(UUID id, ContributorRequest request) {
         Contributor contributor = find(id);
+        log.info("Updating contributor {}", id);
         ContributionMapper.apply(contributor, request);
         assertPhoneAvailable(contributor);
         if (contributor.getUser() == null) {
@@ -89,6 +94,7 @@ public class ContributorServiceImpl implements ContributorService {
             userRepository.save(user);
             userRepository.delete(user);
         }
+        log.info("Deleted contributor {}", id);
     }
 
     private Contributor find(UUID id) {
@@ -107,6 +113,7 @@ public class ContributorServiceImpl implements ContributorService {
                 .filter(u -> !u.getId().equals(ownUserId))
                 .isPresent();
         if (usedByContributor || usedByUser) {
+            log.warn("Duplicate mobile number rejected (contributor: {}, user: {})", usedByContributor, usedByUser);
             throw new IllegalArgumentException("Mobile number is already registered");
         }
     }

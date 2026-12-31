@@ -16,6 +16,7 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -33,6 +34,7 @@ import java.util.Arrays;
 import java.util.Optional;
 import java.util.UUID;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/v1/auth")
 @AllArgsConstructor
@@ -52,9 +54,11 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<TokenResponse> login(@RequestBody LoginRequest loginRequest, HttpServletResponse response) {
         // authenticate
+        log.debug("Login attempt");
         Authentication authenticate = authenticate(loginRequest);
         User user = userRepository.findByEmailOrPhone(loginRequest.email()).orElseThrow(() -> new BadCredentialsException("Invalid Username or Password"));
         if (!user.isEnable()) {
+            log.warn("Login rejected: user {} is disabled", user.getId());
             throw new DisabledException("User is disabled");
 
         }
@@ -83,6 +87,7 @@ public class AuthController {
         cookieService.addNoStoreHeaders(response);
 
         TokenResponse tokenResponse = TokenResponse.of(accessToken, refreshToken, jwtService.getAccessTtlSeconds(), mapper.map(user, UserDto.class));
+        log.info("Login successful for user {}", user.getId());
         return ResponseEntity.ok(tokenResponse);
 
     }
@@ -93,6 +98,7 @@ public class AuthController {
             return authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(loginRequest.email(), loginRequest.password()));
 
         } catch (Exception e) {
+            log.warn("Authentication failed: {}", e.getClass().getSimpleName());
             throw new BadCredentialsException("Invalid Username or Password !!");
         }
     }
@@ -123,6 +129,7 @@ public class AuthController {
         RefreshToken storedRefreshToken = refreshTokenRepository.findByJti(jti).orElseThrow(() -> new BadCredentialsException("Refresh token not recognized"));
 
         if(storedRefreshToken.isRevoked()){
+            log.warn("Revoked refresh token reuse attempt for user {}", userId);
             throw new BadCredentialsException("Refresh token expired or revoked");
         }
 
@@ -157,6 +164,7 @@ public class AuthController {
 
         cookieService.attachRefreshCookie(response, newRefreshToken, (int) jwtService.getRefreshTtlSeconds());
         cookieService.addNoStoreHeaders(response);
+        log.info("Token refreshed for user {}", user.getId());
         return ResponseEntity.ok(TokenResponse.of(newAccessToken, newRefreshToken, jwtService.getAccessTtlSeconds(), mapper.map(user, UserDto.class)));
 
 
@@ -177,11 +185,13 @@ public class AuthController {
                         refreshTokenRepository.save(rt);
                     });
                 }
-            } catch (JwtException ignored) {
+            } catch (JwtException e) {
+                log.debug("Ignoring invalid refresh token on logout: {}", e.getMessage());
             }
         });
 
         // Use CookieUtil (same behavior)
+        log.info("Logout requested");
         cookieService.clearRefreshCookie(response);
         cookieService.addNoStoreHeaders(response);
         SecurityContextHolder.clearContext();
@@ -240,6 +250,7 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<UserDto> registerUser(@RequestBody UserDto userDto) {
+        log.info("Registering new user");
         return ResponseEntity.status(HttpStatus.CREATED).body(authService.registerUser(userDto));
     }
 

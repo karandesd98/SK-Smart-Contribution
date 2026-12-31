@@ -32,7 +32,7 @@ public class GlobalExceptionHandler {
 
     })
     public ResponseEntity<ApiError> handleAuthException(Exception e, HttpServletRequest request) {
-        logger.info("Exception  : {}", e.getClass().getName());
+        logger.warn("Auth failure: {} - {}", e.getClass().getSimpleName(), e.getMessage());
         var apiError=ApiError.of(HttpStatus.BAD_REQUEST.value(), "Bad Request", e.getMessage(), request.getRequestURI());
         return ResponseEntity.badRequest().body(apiError);
 
@@ -41,6 +41,7 @@ public class GlobalExceptionHandler {
     //resource not found exception handler :: method
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleResourceNotFoundException(ResourceNotFoundException exception) {
+        logger.warn("Resource not found: {}", exception.getMessage());
         ErrorResponse internalServerError = new ErrorResponse(exception.getMessage(), HttpStatus.NOT_FOUND, 404);
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(internalServerError);
     }
@@ -51,17 +52,21 @@ public class GlobalExceptionHandler {
         String message = exception.getBindingResult().getFieldErrors().stream()
                 .map(error -> error.getDefaultMessage())
                 .collect(Collectors.joining("; "));
+        logger.warn("Validation failed: {}", message);
         return ResponseEntity.badRequest().body(new ErrorResponse(message, HttpStatus.BAD_REQUEST, 400));
     }
 
     @ExceptionHandler({MethodArgumentTypeMismatchException.class, HttpMessageNotReadableException.class})
     public ResponseEntity<ErrorResponse> handleMalformedRequest(Exception exception) {
+        logger.warn("Malformed request: {}", exception.getClass().getSimpleName());
+        logger.debug("Malformed request details", exception);
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse("Malformed request: invalid id, date, or enum value", HttpStatus.BAD_REQUEST, 400));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> handleIllegalArgumentException(IllegalArgumentException exception) {
+        logger.warn("Illegal argument: {}", exception.getMessage());
         ErrorResponse internalServerError = new ErrorResponse(exception.getMessage(), HttpStatus.BAD_REQUEST, 400);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(internalServerError);
     }
